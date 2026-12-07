@@ -1,46 +1,79 @@
-#!/Users/youbin/miniconda3/bin/python
-"""在“安全性与隐私”窗口中，选择“隐私”标签。 在左侧栏中，向下滚动并选择“屏幕录制”。"""
+#!/bin/zsh
+# ocr: 框选屏幕区域 -> macOS Vision 识别文字 -> 打印并复制到剪贴板
+# 用法:
+#   ocr             框选截图后识别 (Esc 取消)
+#   ocr FILE        识别已有图片
+#   ocr -j [FILE]   用空格连接各行 (默认用换行)
+# 首次运行会编译内嵌的 Swift 代码到 ~/.cache/ocr-vision/，之后直接运行缓存的二进制。
+# 旧的 RapidOCR 版本备份在 ocr.rapidocr。
 
-import os
-import time
+set -u
 
-import pyperclip
-from rapidocr_onnxruntime import RapidOCR
+join_with_space=0
+if [[ "${1:-}" == "-j" ]]; then
+  join_with_space=1
+  shift
+fi
 
+read -r -d '' SWIFT_SRC <<'EOF'
+import Vision
+import AppKit
 
-def main():
-    # Define the screenshot file path
-    screenshot_file = "/tmp/screenshot.png"
+guard CommandLine.arguments.count >= 2,
+      let img = NSImage(contentsOfFile: CommandLine.arguments[1]),
+      let cg = img.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
+    FileHandle.standardError.write("无法读取图片\n".data(using: .utf8)!)
+    exit(2)
+}
+let req = VNRecognizeTextRequest()
+req.recognitionLevel = .accurate
+req.recognitionLanguages = ["zh-Hans", "en-US"]
+req.usesLanguageCorrection = true
+do {
+    try VNImageRequestHandler(cgImage: cg).perform([req])
+} catch {
+    FileHandle.standardError.write("识别失败: \(error)\n".data(using: .utf8)!)
+    exit(3)
+}
+let lines = (req.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+print(lines.joined(separator: "\n"))
+EOF
 
-    # Remove the old screenshot file if it exists
-    if os.path.exists(screenshot_file):
-        os.remove(screenshot_file)
+cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/ocr-vision"
+src_hash=$(print -r -- "$SWIFT_SRC" | shasum | cut -c1-12)
+bin="$cache_dir/ocr-$src_hash"
 
-    # Use macOS screenshot command to take a screenshot and save to a file in /tmp directory
-    os.system(f"screencapture -i {screenshot_file}")
+if [[ ! -x "$bin" ]]; then
+  mkdir -p "$cache_dir"
+  print -r -- "首次运行，正在编译 (约几秒)..." >&2
+  print -r -- "$SWIFT_SRC" > "$cache_dir/ocr-$src_hash.swift"
+  swiftc -O "$cache_dir/ocr-$src_hash.swift" -o "$bin" || { print -r -- "编译失败" >&2; exit 1; }
+fi
 
-    # Polling to check if the screenshot file exists
-    timeout = 5  # seconds
-    start_time = time.time()
+if [[ $# -ge 1 ]]; then
+  img="$1"
+  [[ -f "$img" ]] || { print -r -- "文件不存在: $img" >&2; exit 1; }
+else
+  tmp_dir=$(mktemp -d -t ocr)
+  trap 'rm -rf "$tmp_dir"' EXIT
+  img="$tmp_dir/shot.png"
+  screencapture -i "$img"
+  if [[ ! -s "$img" ]]; then
+    print -r -- "已取消截图" >&2
+    exit 1
+  fi
+fi
 
-    while not os.path.exists(screenshot_file):
-        if time.time() - start_time > timeout:
-            print("Screenshot file was not created within the timeout period.")
-            return
-        time.sleep(0.1)  # Sleep for a short time before checking again
+text=$("$bin" "$img") || exit $?
 
-    # Use RapidOCR to extract text
-    engine = RapidOCR()
-    result, elapse = engine(screenshot_file)
-    # print(result)
+if [[ -z "$text" ]]; then
+  print -r -- "未识别到文字" >&2
+  exit 1
+fi
 
-    # Extract text from result and join with spaces
-    text = " ".join([item[1] for item in result])
-    print(text)
+if (( join_with_space )); then
+  text=${text//$'\n'/ }
+fi
 
-    # Output to clipboard
-    pyperclip.copy(text)
-
-
-if __name__ == "__main__":
-    main()
+print -r -- "$text"
+print -rn -- "$text" | pbcopy

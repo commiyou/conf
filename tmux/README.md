@@ -45,6 +45,7 @@
 | `<prefix> C-]` | 下一个 window |
 | `<prefix> e` | 用 `$EDITOR` 编辑 tmux.conf，保存后自动 reload |
 | `<prefix> r` | reload tmux.conf |
+| `<prefix> T`（Shift+t） | 切换 light / dark 主题 |
 | `<prefix> C-s` | 显示/隐藏状态栏 |
 
 ### Pane 分割
@@ -140,13 +141,49 @@ SSH 到远端时，本地和远端都运行 tmux，可用 F4 切换前缀键的�
 ## 状态栏说明
 
 ```
- ❐ session名  [prefix高亮]          窗口列表          Google: Ok  2026-05-11 14:30
+ ❐ session名  [PREFIX]          窗口列表          Google: Ok  2026-12-07 14:30 [OFF]
 ```
 
-- 左侧：黄底黑字显示当前 session 名，激活 prefix 时粉色高亮
-- 右侧：网络状态（Google 可达性）+ 当前时间
-- 当前 window：蓝色背景加粗
-- 上一个 window：蓝色字体
+- 左侧用强调色显示 session 名，激活前缀键时显示 `PREFIX`
+- 右侧显示网络状态与时间，F4 挂起本地快捷键时显示 `OFF`
+- 当前窗口用强调色背景和粗体，最大化 pane 时显示 `↗`
+- 上一个窗口用强调色文字，有活动的窗口加下划线
+
+## Light / Dark 主题
+
+| 元素 | light | dark |
+|------|-------|------|
+| 状态栏底色 | 浅灰蓝 `#e8edf3` | 深灰蓝 `#202936` |
+| 主要文字 | 深蓝灰 `#243247` | 浅灰 `#dae3ee` |
+| 当前窗口 / 活跃 pane 边框 | 深蓝 `#245ea8` | 浅蓝 `#86b7ee` |
+| 复制模式选区 | 淡蓝 `#c4daf5` | 深蓝 `#344e6c` |
+| 前缀键 / 提醒 | 棕橙 `#9e3d16` | 浅橙 `#efab83` |
+
+先加载配置，再按 `Alt+;`，然后按 `Shift+t` 切换主题。
+
+```sh
+tmux source-file "${XDG_CONFIG_HOME:-$HOME/conf}/tmux/tmux.conf"
+```
+
+也可以直接指定主题。
+
+```sh
+tmux set-option -g @theme light \; source-file -F '#{@theme-file}'
+tmux set-option -g @theme dark \; source-file -F '#{@theme-file}'
+```
+
+默认使用 dark。`<prefix> r` 重载时保留当前选择，新启动的 tmux
+server 使用配置里的默认值。要默认使用 light，将 `.tmux.conf` 中的
+`set-option -ogq @theme dark` 改成 `set-option -ogq @theme light`。
+
+配色集中在 `theme.conf`，可直接修改色值。主题选择作用于同一个 tmux
+server 的所有 session。F4 挂起状态使用当前主题的弱化背景。
+
+iTerm2 的 Profile 控制终端底色和程序输出的 ANSI 颜色。配合浅色或深色
+Profile 使用对应的 tmux 主题，可统一整个终端的外观。当前通过快捷键手动选择主题。
+
+配置从 `$XDG_CONFIG_HOME/tmux` 加载主题文件，未设置 XDG 时使用 `~/conf/tmux`。
+同步到远端时需要同时带上 `.tmux.conf` 和 `theme.conf`。
 
 ---
 
@@ -156,7 +193,8 @@ SSH 到远端时，本地和远端都运行 tmux，可用 F4 切换前缀键的�
 |------|------|
 | `tmux-plugins/tpm` | 插件管理器 |
 | `christoomey/vim-tmux-navigator` | Neovim ↔ tmux pane 无缝跳转 |
-| `tmux-plugins/tmux-prefix-highlight` | 状态栏显示 prefix 激活状态 |
 | `tmux-plugins/tmux-online-status` | 状态栏网络状态 |
+
+前缀键高亮使用 tmux 内置的 `client_prefix` 格式变量。
 
 更新插件：`<prefix> U`（tpm 内置）

@@ -2094,7 +2094,7 @@ def fetch_url(
 
         proxies = {"http": selected_proxy, "https": selected_proxy}
 
-    for attempt in range(retry_cnt):
+    for attempt in range(max(retry_cnt, 1)):
         try:
             if method == "get":
                 response = requests.get(

@@ -105,11 +105,17 @@ return {
         opts = {
           file_types = { "markdown", "Avante" },
           heading = {
-            -- Use ordinary Markdown markers instead of Nerd Font circled
-            -- heading numbers (󰲡, 󰲣, ...).
-            icons = { "# ", "## ", "### ", "#### ", "##### ", "###### " },
-            signs = { "" },
+            enabled = false,
           },
+          code = {
+            sign = false,
+          },
+          -- heading = {
+          --   -- Use ordinary Markdown markers instead of Nerd Font circled
+          --   -- heading numbers (󰲡, 󰲣, ...).
+          --   icons = { "# ", "## ", "### ", "#### ", "##### ", "###### " },
+          --   signs = { "" },
+          -- },
         },
         ft = { "markdown", "Avante" },
       },

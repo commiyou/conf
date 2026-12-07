@@ -48,3 +48,9 @@ unset __conda_setup
 
 # bun completions
 [ -s "/Users/youbin/.bun/_bun" ] && source "/Users/youbin/.bun/_bun"
+
+test -e "${ZDOTDIR}/.iterm2_shell_integration.zsh" && source "${ZDOTDIR}/.iterm2_shell_integration.zsh"
+
+# Prompts are shell-local. In particular, iTerm2's bash integration can export
+# PS1, which would otherwise leak zsh/Powerlevel10k prompt syntax into bash.
+typeset +x PS1 PROMPT RPROMPT

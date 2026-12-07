@@ -126,13 +126,6 @@ myip() {
   esac
 }
 
-fp() {
-  [[ $# = 0 ]] && echo $(myip | head -1):$(filepath .) && return
-  for file in "$@"; do
-    [[ -e "$file" ]] && echo $(myip | head -1):$(filepath "$file") ||
-      echo "can NOT find $file" >&2
-  done
-}
 # human size
 human() {
   for arg in "$@"; do
@@ -256,7 +249,7 @@ tmux_reset() {
 }
 
 swapf() {
-  if (( $# < 1 || $# > 2 )); then
+  if (($# < 1 || $# > 2)); then
     print -u2 -r -- "usage: swapf PATH [PATH]"
     return 1
   fi

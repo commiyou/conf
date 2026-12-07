@@ -1,4 +1,5 @@
 ### Zsh
+log
 # Zsh compiled script + zrecompile backup
 *.zwc
 *.zwc.old
@@ -58,3 +59,4 @@ nvim/README.md
 /uv
 /gog
 zsh/.zsh_history
+zsh/.zsh

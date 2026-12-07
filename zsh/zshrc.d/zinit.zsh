@@ -44,8 +44,11 @@ zt for \
 # ─── §3 Immediate plugins ─────────────────────────────────────────────────────
 # zsh-vi-mode: ZVM config vars must be exported before zinit sources the plugin
 
-# Allow deliberate Esc-then-dot input; standalone Esc switches mode more slowly.
-export ZVM_ESCAPE_KEYTIMEOUT=1.0
+# Esc is only a sequence prefix; give Esc + dot a 50ms read timeout.
+export ZVM_ESCAPE_KEYTIMEOUT=0.05
+# Ctrl-] exits insert/visual/operator-pending modes instead of Esc.
+export ZVM_VI_ESCAPE_BINDKEY='^]'
+export ZVM_VI_INSERT_ESCAPE_BINDKEY='^]'
 ZVM_LINE_INIT_MODE=$ZVM_MODE_INSERT
 zinit depth'1' light-mode lucid for jeffreytse/zsh-vi-mode
 
@@ -92,6 +95,7 @@ zt wait for \
   OMZL::grep.zsh \
   has'tmux' atload'ZSH_TMUX_FIXTERM=false; \
     ZSH_TMUX_CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}/tmux/tmux.conf; \
+    source "${ZDOTDIR:-$HOME/conf/zsh}/zshrc.d/tmux-launcher.zsh"; \
     compdef _zsh_tmux_plugin_run=tmux' \
     OMZP::tmux
 
@@ -165,7 +169,8 @@ zt wait for \
   atload'zsh_personal_viins_bindings' \
     zdharma-continuum/zsh-editing-workbench \
   multisrc'shell/*.zsh' trackbinds bindmap'^T -> ^X^T; \ec -> ^X^C' junegunn/fzf \
-  atinit'export AUTOSWITCH_DEFAULT_CONDAENV=base' bckim92/zsh-autoswitch-conda
+  
+ # atinit'export AUTOSWITCH_DEFAULT_CONDAENV=base' bckim92/zsh-autoswitch-conda
 
 zt wait'[[ -n $WORK_ENV ]]' id-as'work-env' for \
   "$XDG_CONFIG_HOME"/work/"$WORK_ENV"

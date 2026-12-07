@@ -198,11 +198,49 @@ zsh_personal_viins_bindings() {
   bindkey -M viins '^n' down-line-or-history
   bindkey -M viins '^y' yank
   bindkey -M viins '^w' backward-kill-word
-  # NOTE: ESC-prefixed (^[) bindings must NOT be set here. zsh-vi-mode owns the
-  # ESC key for mode switching, so a plain `bindkey -M viins '^[.'` gets eaten:
-  # ESC switches to vicmd, then '.' runs vi-repeat-change. Register these via
-  # zvm_bindkey inside zvm_after_lazy_keybindings instead (see below).
+  # Register ESC-prefixed bindings in zvm_after_lazy_keybindings, before the
+  # prefix-only handler, so later plugin initialization cannot overwrite it.
 }
+
+# Reuse ZVM's sequence reader, but never treat a bare Esc as a mode switch.
+function zsh_esc_prefix_only() {
+  local keymap=$KEYMAP
+  case $ZVM_MODE in
+    $ZVM_MODE_INSERT) keymap=viins;;
+    $ZVM_MODE_VISUAL|$ZVM_MODE_VISUAL_LINE) keymap=visual;;
+  esac
+  zvm_readkeys "$keymap" "$KEYS"
+  local ZVM_KEYS=${retval[1]}
+  local widget=${retval[2]}
+  local remainder=${retval[3]}
+
+  # A bare/unmatched Esc resolves to this handler. Ignore it; dispatch only
+  # complete sequences (history insertion, terminal arrows, etc.).
+  case $widget in
+    ''|zsh_esc_prefix_only|zvm_readkeys_handler|zvm_default_handler) ;;
+    *) zle "$widget";;
+  esac
+  [[ -z $remainder ]] || zle -U -- "$remainder"
+  return 0
+}
+
+function zsh_esc_prefix_bindings() {
+  # Register sequences first: zvm_bindkey takes ownership of their prefix.
+  zvm_bindkey viins '^[.' insert-last-word
+  zvm_bindkey viins '^[m' copy-prev-shell-word
+
+  # Replace ZVM's fallback Esc exit last, keeping all longer sequences.
+  zvm_define_widget zsh_esc_prefix_only
+  local keymap
+  for keymap in viins vicmd visual; do
+    zvm_bindkey "$keymap" '^[' zsh_esc_prefix_only
+  done
+}
+
+# Apply before the very first Esc, as well as after lazy mode bindings load.
+typeset -ga zvm_after_init_commands
+(( ${zvm_after_init_commands[(Ie)zsh_esc_prefix_bindings]} )) ||
+  zvm_after_init_commands+=(zsh_esc_prefix_bindings)
 
 function zvm_after_lazy_keybindings() {
   # Here we define the custom widget
@@ -223,10 +261,7 @@ function zvm_after_lazy_keybindings() {
   zvm_define_widget _fno_with_last_word
   zvm_bindkey viins '^X^x' _fno_with_last_word
 
-  # ESC-prefixed viins bindings must go through zvm_bindkey so they coexist with
-  # ZVM's ESC mode-switch handling (otherwise ESC->vicmd, then '.' repeats edit).
-  zvm_bindkey viins '^[.' insert-last-word
-  zvm_bindkey viins '^[m' copy-prev-shell-word
+  zsh_esc_prefix_bindings
 
   #zvm_define_widget expand-dot-to-parent-directory-path
   #zvm_bindkey viins . expand-dot-to-parent-directory-path

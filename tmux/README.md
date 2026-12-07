@@ -12,6 +12,8 @@
 | **历史行数** | 10000 |
 | **状态栏** | 本地在顶部，SSH 连接时在底部 |
 | **默认 shell** | zsh |
+| **新窗格终端类型** | `tmux-256color` |
+| **新版配置** | tmux 3.8，Catppuccin Latte/Mocha |
 | **剪贴板** | OSC 52 透传，支持远端复制 |
 
 ---
@@ -45,7 +47,7 @@
 | `<prefix> C-]` | 下一个 window |
 | `<prefix> e` | 用 `$EDITOR` 编辑 tmux.conf，保存后自动 reload |
 | `<prefix> r` | reload tmux.conf |
-| `<prefix> T`（Shift+t） | 切换 light / dark 主题 |
+| `<prefix> T`（Shift+t） | 循环自动检测、强制浅色、强制深色 |
 | `<prefix> C-s` | 显示/隐藏状态栏 |
 
 ### Pane 分割
@@ -66,7 +68,6 @@
 | `<prefix> ]` | 选择下一个 pane |
 | `<prefix> >` | 与下一个 pane 交换位置 |
 | `<prefix> <` | 与上一个 pane 交换位置 |
-| `<prefix> \` | 将当前 pane 与第 1 个 pane 互换 |
 | `<prefix> C-o` | 轮换 pane（swap -D） |
 
 ### Pane 大小调整（可连续按）
@@ -149,41 +150,99 @@ SSH 到远端时，本地和远端都运行 tmux，可用 F4 切换前缀键的�
 - 当前窗口用强调色背景和粗体，最大化 pane 时显示 `↗`
 - 上一个窗口用强调色文字，有活动的窗口加下划线
 
-## Light / Dark 主题
+## 配置结构
 
-| 元素 | light | dark |
-|------|-------|------|
-| 状态栏底色 | 浅灰蓝 `#e8edf3` | 深灰蓝 `#202936` |
-| 主要文字 | 深蓝灰 `#243247` | 浅灰 `#dae3ee` |
-| 当前窗口 / 活跃 pane 边框 | 深蓝 `#245ea8` | 浅蓝 `#86b7ee` |
-| 复制模式选区 | 淡蓝 `#c4daf5` | 深蓝 `#344e6c` |
-| 前缀键 / 提醒 | 棕橙 `#9e3d16` | 浅橙 `#efab83` |
+`tmux.conf` 链接到 `.tmux.conf`，主入口按当前 server 的能力加载配置。
 
-先加载配置，再按 `Alt+;`，然后按 `Shift+t` 切换主题。
+| 文件 | 内容 |
+|------|------|
+| `terminal.conf` | `tmux-256color`、RGB、CSI-u 扩展按键、剪贴板与环境变量 |
+| `core.conf` | session、window、pane 与状态栏位置 |
+| `keys.conf` | 现有快捷键、reload、主题循环与 F4 |
+| `theme.conf` | Catppuccin 色板和按客户端展开的状态栏样式 |
+| `plugins.conf` | TPM 与现有插件加载 |
+| `legacy.conf` / `legacy-theme.conf` | 基线配置，供旧 server 使用 |
+| `tests/verify_config.py` | 独立 server 与模拟终端测试 |
+
+迁移后的配置使用 tmux 3.8 原生主题颜色。未提供原生主题功能的旧 server
+会加载基线配置。同步配置时应同步整个 `tmux` 目录。
+
+## 自动浅色与深色主题
+
+色板使用 Catppuccin palette v1.8.0，固定到提交
+`07d02aa110ef9eb7e7427afca5c73ba9cf7f8ebd`。许可证见 `CATPPUCCIN-LICENSE`。
+
+| 元素 | Latte 浅色 | Mocha 深色 |
+|------|------------|------------|
+| 状态栏底色 | `#eff1f5` | `#1e1e2e` |
+| 主要文字 | `#4c4f69` | `#cdd6f4` |
+| 次要文字 | `#5c5f77` | `#a6adc8` |
+| 当前窗口 / 活跃边框 | `#1e66f5` | `#89b4fa` |
+| 强调块文字 | `#ffffff` | `#1e1e2e` |
+| 选区底色 | `#ccd0da` | `#313244` |
+| 前缀键 / 提醒 | `#d20f39` | `#f38ba8` |
+
+自动模式下，每个客户端分别使用终端报告的主题。浅色与深色客户端同时
+连接时，各自的底栏会匹配自己的终端。终端尚未报告主题时使用终端默认颜色，报告到达后应用对应色板。
+也可以显式强制浅色或深色。
+
+按 `Alt+;`，再按 `Shift+t`，循环自动检测、强制浅色和强制深色。
+强制选择作用于当前 server，自动检测按客户端生效。reload 保留强制选择。
+
+```sh
+tmux set-option -s theme detect
+tmux set-option -s theme light
+tmux set-option -s theme dark
+```
 
 ```sh
 tmux source-file "${XDG_CONFIG_HOME:-$HOME/conf}/tmux/tmux.conf"
 ```
 
-也可以直接指定主题。
+iTerm2 的 Profile 控制终端底色与程序输出的 ANSI 颜色。tmux 配置采用
+Latte/Mocha 色板，适合配合相应的 iTerm2 Profile 使用。
 
-```sh
-tmux set-option -g @theme light \; source-file -F '#{@theme-file}'
-tmux set-option -g @theme dark \; source-file -F '#{@theme-file}'
+[Catppuccin 色板来源](https://github.com/catppuccin/palette/tree/07d02aa110ef9eb7e7427afca5c73ba9cf7f8ebd)
+
+## 43 的启动入口
+
+43 的 `~/.local/bin/tmux` 将顶层命令连接到 `tmux38` socket，启动 tmux 3.8。
+在已有会话内部，命令使用该会话的 socket。显式 `-L` / `-S` 参数指定目标 server。
+
+从旧会话切换时，先按 `Alt+;`，再按 `d`，然后执行以下命令。
+
+```zsh
+rehash
+tmux
 ```
 
-默认使用 dark。`<prefix> r` 重载时保留当前选择，新启动的 tmux
-server 使用配置里的默认值。要默认使用 light，将 `.tmux.conf` 中的
-`set-option -ogq @theme dark` 改成 `set-option -ogq @theme light`。
+检查当前实际连接的 server 版本。
 
-配色集中在 `theme.conf`，可直接修改色值。主题选择作用于同一个 tmux
-server 的所有 session。F4 挂起状态使用当前主题的弱化背景。
+```sh
+tmux display-message -p '#{version}'
+```
 
-iTerm2 的 Profile 控制终端底色和程序输出的 ANSI 颜色。配合浅色或深色
-Profile 使用对应的 tmux 主题，可统一整个终端的外观。当前通过快捷键手动选择主题。
+访问旧的 default server。
 
-配置从 `$XDG_CONFIG_HOME/tmux` 加载主题文件，未设置 XDG 时使用 `~/conf/tmux`。
-同步到远端时需要同时带上 `.tmux.conf` 和 `theme.conf`。
+```sh
+tmux -L default attach
+```
+
+## 验证
+
+测试会创建独立 socket 下的临时 server，通过 PTY 模拟浅色和深色终端。
+测试覆盖配置加载、UTF-8、快捷键、插件加载、reload、双客户端主题、F4、分屏、
+Enter / Shift+Enter 区分、无主题报告终端的回退和配色对比度。
+
+```sh
+python3 ~/conf/tmux/tests/verify_config.py \
+  --tmux ~/.local/opt/tmux-3.8/bin/tmux \
+  --legacy-tmux ~/miniconda3/bin/tmux
+```
+
+测试还会在首次 attach 时检查 `%config-error`，并确认 `repeat-time=600` 设置在全局 session 选项中。
+
+`--legacy-tmux` 可选，用于验证 3.3a server 的基线配置加载。
 
 ---
 

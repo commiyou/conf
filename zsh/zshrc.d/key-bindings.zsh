@@ -228,8 +228,6 @@ function zvm_after_lazy_keybindings() {
   zvm_bindkey viins '^[.' insert-last-word
   zvm_bindkey viins '^[m' copy-prev-shell-word
 
-  export ZVM_ESCAPE_KEYTIMEOUT=0.05
-
   #zvm_define_widget expand-dot-to-parent-directory-path
   #zvm_bindkey viins . expand-dot-to-parent-directory-path
 }

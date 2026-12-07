@@ -44,6 +44,8 @@ zt for \
 # ─── §3 Immediate plugins ─────────────────────────────────────────────────────
 # zsh-vi-mode: ZVM config vars must be exported before zinit sources the plugin
 
+# Allow deliberate Esc-then-dot input; standalone Esc switches mode more slowly.
+export ZVM_ESCAPE_KEYTIMEOUT=1.0
 ZVM_LINE_INIT_MODE=$ZVM_MODE_INSERT
 zinit depth'1' light-mode lucid for jeffreytse/zsh-vi-mode
 

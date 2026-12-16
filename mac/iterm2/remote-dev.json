@@ -1,0 +1,134 @@
+{
+  "Profiles": [
+    {
+      "Name": "remote-dev",
+      "Guid": "B7A8C912-43D0-4E7B-9A11-52454D4F5445",
+      "Dynamic Profile Parent Name": "Default",
+      "Bound Hosts": [
+        "*.baidu.com",
+        "*.baidu-int.com"
+      ],
+      "Triggers Use Interpolated Strings": true,
+      "Triggers": [
+        {
+          "action": "MuteCoprocessTrigger",
+          "matchType": 0,
+          "parameter": "/usr/local/bin/iterm2-send-zmodem.sh",
+          "partial": true,
+          "contentregex": "",
+          "regex": "rz waiting to receive.\\*\\*B0100",
+          "disabled": false
+        },
+        {
+          "action": "MuteCoprocessTrigger",
+          "matchType": 0,
+          "parameter": "/usr/local/bin/iterm2-recv-zmodem.sh",
+          "partial": true,
+          "contentregex": "",
+          "regex": "\\*\\*B00000000000000",
+          "disabled": false
+        },
+        {
+          "action": "HighlightTrigger",
+          "matchType": 0,
+          "parameter": "{#ff9300,}",
+          "partial": false,
+          "contentregex": "",
+          "regex": "HumanMessage|ToolMessage|AIMessage",
+          "disabled": false
+        },
+        {
+          "action": "HighlightTrigger",
+          "matchType": 0,
+          "parameter": "{#8cf800,}",
+          "partial": false,
+          "contentregex": "",
+          "regex": "File \"[^\\\"]+\", line \\d+, in ",
+          "disabled": false
+        },
+        {
+          "action": "HighlightTrigger",
+          "matchType": 0,
+          "parameter": "{#ff2600,}",
+          "partial": false,
+          "contentregex": "",
+          "regex": "^[A-Za-z\\.]+(E|e)rror",
+          "disabled": false
+        },
+        {
+          "action": "HighlightTrigger",
+          "matchType": 0,
+          "parameter": "{#ff9300,}",
+          "partial": false,
+          "contentregex": "",
+          "regex": "(W|w)arning\n",
+          "disabled": false
+        },
+        {
+          "action": "HighlightTrigger",
+          "matchType": 0,
+          "parameter": "{#ff2600,}",
+          "partial": false,
+          "contentregex": "",
+          "regex": "[A-Za-z]+Exception\n",
+          "disabled": false
+        },
+        {
+          "action": "iTermEnterWorkgroupTrigger",
+          "matchType": 113,
+          "parameter": "builtin.claudeCode",
+          "partial": false,
+          "eventParams": {
+            "jobName": "claude"
+          },
+          "contentregex": "",
+          "regex": "",
+          "disabled": false
+        },
+        {
+          "action": "iTermExitWorkgroupTrigger",
+          "matchType": 114,
+          "parameter": "",
+          "partial": false,
+          "eventParams": {
+            "jobName": "claude",
+            "leaderOnly": true
+          },
+          "contentregex": "",
+          "regex": "",
+          "disabled": false
+        },
+        {
+          "action": "iTermHyperlinkTrigger",
+          "matchType": 0,
+          "parameter": "\\(user.fserver_base)/open/\\(matches[1])",
+          "regex": "file://(/[^\\s\"'`<>()\\[\\]{}（）【】「」“”‘’|│，。；：、]*[^\\s\"'`<>()\\[\\]{}（）【】「」“”‘’|│，。；：、.,;:!?])",
+          "partial": true,
+          "contentregex": "",
+          "name": "Make Hyperlink",
+          "disabled": false
+        },
+        {
+          "action": "iTermHyperlinkTrigger",
+          "matchType": 0,
+          "parameter": "\\(user.fserver_base)/open/\\(matches[1])",
+          "regex": "(?<![\\w:/])(/(?:ssd\\d*|home|data\\d*|work\\w*|opt|etc|var|tmp|mnt|srv|workspace|root)/[^\\s\"'`<>()\\[\\]{}（）【】「」“”‘’|│，。；：、]*[^\\s\"'`<>()\\[\\]{}（）【】「」“”‘’|│，。；：、.,;:!?])",
+          "partial": true,
+          "contentregex": "",
+          "name": "Make Hyperlink",
+          "disabled": false
+        },
+        {
+          "action": "iTermHyperlinkTrigger",
+          "matchType": 0,
+          "parameter": "\\(user.fserver_base)/open/~/\\(matches[1])",
+          "regex": "(?<![\\w:/])~/([^\\s\"'`<>()\\[\\]{}（）【】「」“”‘’|│，。；：、]*[^\\s\"'`<>()\\[\\]{}（）【】「」“”‘’|│，。；：、.,;:!?])",
+          "partial": true,
+          "contentregex": "",
+          "name": "Make Hyperlink",
+          "disabled": false
+        }
+      ]
+    }
+  ]
+}

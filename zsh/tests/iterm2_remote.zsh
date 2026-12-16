@@ -103,4 +103,58 @@ source "$MODULE_FILE"
   [[ $out_tmux == $expected_tmux ]] || fail "unexpected tmux passthrough output: ${(V)out_tmux}"
 )
 
+# 6. Under p10k instant prompt (stdout redirected to file, real TTY in __p9k_fd_1),
+# _iterm2_remote_sync writes OSC 1337 to __p9k_fd_1 and 0 bytes to stdout.
+python3 - "$MODULE_FILE" "$TMP_DIR" <<'PY'
+import os, pty, select, subprocess, sys, time
+
+mod_file, tmp_dir = sys.argv[1], sys.argv[2]
+master, slave = pty.openpty()
+os.set_blocking(master, False)
+env = dict(os.environ, TERM="xterm-256color", ITERM_SHELL_INTEGRATION_INSTALLED="Yes", ITERM2_REMOTE_HOST="p9k.example.baidu.com", OSTYPE="linux-gnu")
+env.pop("_ITERM2_REMOTE_FORCE_TTY", None)
+env.pop("TMUX", None)
+stdout_file = os.path.join(tmp_dir, "p9k_stdout.txt")
+zsh_code = r'''
+OSTYPE=linux-gnu
+source "$1"
+unset _ITERM2_REMOTE_LAST_KEY _ITERM2_REMOTE_FQDN FSERVER_URL FSERVER_PORT TMUX
+__p9k_instant_prompt_active=1
+exec {__p9k_fd_1}>&$3
+exec 1>"$2"
+_iterm2_remote_sync
+'''
+p = subprocess.Popen(
+    ["zsh", "-f", "-c", zsh_code, "zsh", mod_file, stdout_file, str(slave)],
+    pass_fds=(slave,),
+    stdin=subprocess.DEVNULL,
+    stderr=subprocess.PIPE,
+    env=env,
+)
+os.close(slave)
+chunks = []
+end = time.time() + 2.0
+while time.time() < end:
+    r, _, _ = select.select([master], [], [], 0.1)
+    if not r:
+        if chunks or p.poll() is not None:
+            break
+        continue
+    try:
+        d = os.read(master, 65536)
+        if not d:
+            break
+        chunks.append(d)
+    except OSError:
+        break
+p.wait(timeout=5)
+os.close(master)
+stderr_data = p.stderr.read().decode(errors="replace")
+assert p.returncode == 0, f"zsh exited {p.returncode}: {stderr_data}"
+stdout_data = open(stdout_file, "rb").read()
+assert stdout_data == b"", f"expected 0 bytes on redirected stdout, got {stdout_data!r}"
+tty_out = b"".join(chunks)
+assert b"1337;SetUserVar=fserver_base=" in tty_out, f"missing SetUserVar on __p9k_fd_1: {tty_out!r}"
+PY
+
 print -r -- PASS

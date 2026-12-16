@@ -1,8 +1,13 @@
 # Report remote host and fserver base URL to iTerm2 without hardcoding hostnames.
 
 _iterm2_remote_sync() {
-  if [[ -z ${_ITERM2_REMOTE_FORCE_TTY-} ]] && [[ ! -t 1 ]]; then
-    return 0
+  local out_fd=1
+  if [[ -z ${_ITERM2_REMOTE_FORCE_TTY-} ]]; then
+    if [[ -n ${__p9k_instant_prompt_active-} && -n ${__p9k_fd_1-} && -t ${__p9k_fd_1} ]]; then
+      out_fd=${__p9k_fd_1}
+    elif [[ ! -t 1 ]]; then
+      return 0
+    fi
   fi
   [[ ${TERM-} == (dumb|linux) ]] && return 0
 
@@ -49,11 +54,11 @@ _iterm2_remote_sync() {
   local b64
   b64="$(printf '%s' "$fserver_base" | base64 | tr -d '\r\n')"
   if [[ -n $in_tmux ]]; then
-    printf '\033Ptmux;\033\033]1337;RemoteHost=%s@%s\007\033\\' "$USER" "$_ITERM2_REMOTE_FQDN"
-    printf '\033Ptmux;\033\033]1337;SetUserVar=fserver_base=%s\007\033\\' "$b64"
+    printf '\033Ptmux;\033\033]1337;RemoteHost=%s@%s\007\033\\' "$USER" "$_ITERM2_REMOTE_FQDN" 1>&${out_fd}
+    printf '\033Ptmux;\033\033]1337;SetUserVar=fserver_base=%s\007\033\\' "$b64" 1>&${out_fd}
   else
-    printf '\033]1337;RemoteHost=%s@%s\007' "$USER" "$_ITERM2_REMOTE_FQDN"
-    printf '\033]1337;SetUserVar=fserver_base=%s\007' "$b64"
+    printf '\033]1337;RemoteHost=%s@%s\007' "$USER" "$_ITERM2_REMOTE_FQDN" 1>&${out_fd}
+    printf '\033]1337;SetUserVar=fserver_base=%s\007' "$b64" 1>&${out_fd}
   fi
   _ITERM2_REMOTE_LAST_KEY="$sync_key"
 }
@@ -61,4 +66,14 @@ _iterm2_remote_sync() {
 if [[ -o interactive ]]; then
   autoload -Uz add-zsh-hook
   add-zsh-hook precmd _iterm2_remote_sync
+fi
+
+if [[ ${OSTYPE-} == darwin* ]] && (( $+commands[osc8-fserver-proxy] )); then
+  function agy {
+    if [[ -t 0 && -t 1 && ${OSC8_PROXY_DISABLE-} != 1 ]] && (( $+commands[osc8-fserver-proxy] )); then
+      osc8-fserver-proxy --local -- agy "$@"
+    else
+      command agy "$@"
+    fi
+  }
 fi

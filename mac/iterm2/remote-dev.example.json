@@ -5,8 +5,7 @@
       "Guid": "B7A8C912-43D0-4E7B-9A11-52454D4F5445",
       "Dynamic Profile Parent Name": "Default",
       "Bound Hosts": [
-        "*.baidu.com",
-        "*.baidu-int.com"
+        "*.example.com"
       ],
       "Triggers Use Interpolated Strings": true,
       "Triggers": [

@@ -185,6 +185,7 @@ done
 cat >| "$TMP_DIR/test7_nontty.zsh" <<'EOF'
 emulate -L zsh
 setopt err_return pipe_fail
+OSTYPE=darwin24.0
 alias agy="agy --a"
 alias codex="codex --b"
 alias sandbox_cli="IS_SANDBOX=1 sandbox_cli --c"
@@ -204,6 +205,7 @@ OSTYPE=darwin24.0 PATH="$TMP_DIR/fakebin:$PATH" zsh -f "$TMP_DIR/test7_nontty.zs
 cat >| "$TMP_DIR/test7_tty.zsh" <<'EOF'
 emulate -L zsh
 setopt err_return pipe_fail
+OSTYPE=darwin24.0
 alias agy="agy --a"
 alias codex="codex --b"
 alias sandbox_cli="IS_SANDBOX=1 sandbox_cli --c"

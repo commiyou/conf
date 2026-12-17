@@ -69,11 +69,23 @@ if [[ -o interactive ]]; then
 fi
 
 if [[ ${OSTYPE-} == darwin* ]] && (( $+commands[osc8-fserver-proxy] )); then
-  function agy {
+  _osc8_proxy_local() {
+    local cmd="$1"
+    shift
     if [[ -t 0 && -t 1 && ${OSC8_PROXY_DISABLE-} != 1 ]] && (( $+commands[osc8-fserver-proxy] )); then
-      osc8-fserver-proxy --local -- agy "$@"
+      osc8-fserver-proxy --local -- "$cmd" "$@"
     else
-      command agy "$@"
+      command "$cmd" "$@"
     fi
   }
+
+  _osc8_wrap_local_cmd() {
+    local name
+    for name in "$@"; do
+      [[ $name =~ '^[A-Za-z_][A-Za-z0-9_-]*$' ]] || continue
+      eval "function ${name} { _osc8_proxy_local ${(q)name} \"\$@\"; }"
+    done
+  }
+
+  _osc8_wrap_local_cmd agy claude codex
 fi

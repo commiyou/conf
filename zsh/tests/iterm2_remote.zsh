@@ -157,4 +157,116 @@ tty_out = b"".join(chunks)
 assert b"1337;SetUserVar=fserver_base=" in tty_out, f"missing SetUserVar on __p9k_fd_1: {tty_out!r}"
 PY
 
+# 7. macOS local CLI wrappers (_osc8_proxy_local / _osc8_wrap_local_cmd).
+(
+  OSTYPE=linux-gnu
+  unfunction _osc8_proxy_local _osc8_wrap_local_cmd agy claude codex 2>/dev/null || true
+  source "$MODULE_FILE"
+  for fn in _osc8_proxy_local _osc8_wrap_local_cmd agy claude codex; do
+    (( ! $+functions[$fn] )) || fail "unexpected darwin wrapper on linux: $fn"
+  done
+)
+
+mkdir -p -- "$TMP_DIR/fakebin"
+cat >| "$TMP_DIR/fakebin/osc8-fserver-proxy" <<'EOF'
+#!/usr/bin/env zsh
+print -r -- "PROXY:$*:IS_SANDBOX=${IS_SANDBOX-}"
+EOF
+chmod +x "$TMP_DIR/fakebin/osc8-fserver-proxy"
+
+for cmd in agy claude codex extra_cli sandbox_cli; do
+  cat >| "$TMP_DIR/fakebin/$cmd" <<EOF
+#!/usr/bin/env zsh
+print -r -- "DIRECT:${cmd}:\$*:IS_SANDBOX=\${IS_SANDBOX-}"
+EOF
+  chmod +x "$TMP_DIR/fakebin/$cmd"
+done
+
+cat >| "$TMP_DIR/test7_nontty.zsh" <<'EOF'
+emulate -L zsh
+setopt err_return pipe_fail
+alias agy="agy --a"
+alias codex="codex --b"
+alias sandbox_cli="IS_SANDBOX=1 sandbox_cli --c"
+source "$1"
+_osc8_wrap_local_cmd extra_cli sandbox_cli
+for fn in _osc8_proxy_local _osc8_wrap_local_cmd agy claude codex extra_cli sandbox_cli; do
+  (( $+functions[$fn] )) || { print -u2 -r -- "missing wrapped function: $fn"; return 1; }
+done
+out_codex=$(codex x)
+[[ $out_codex == "DIRECT:codex:--b x:IS_SANDBOX=" ]] || { print -u2 -r -- "unexpected non-tty codex output: $out_codex"; return 1; }
+out_sandbox=$(sandbox_cli y)
+[[ $out_sandbox == "DIRECT:sandbox_cli:--c y:IS_SANDBOX=1" ]] || { print -u2 -r -- "unexpected non-tty sandbox_cli output: $out_sandbox"; return 1; }
+EOF
+
+OSTYPE=darwin24.0 PATH="$TMP_DIR/fakebin:$PATH" zsh -f "$TMP_DIR/test7_nontty.zsh" "$MODULE_FILE"
+
+cat >| "$TMP_DIR/test7_tty.zsh" <<'EOF'
+emulate -L zsh
+setopt err_return pipe_fail
+alias agy="agy --a"
+alias codex="codex --b"
+alias sandbox_cli="IS_SANDBOX=1 sandbox_cli --c"
+source "$1"
+_osc8_wrap_local_cmd extra_cli sandbox_cli
+codex x
+sandbox_cli y
+OSC8_PROXY_DISABLE=1 codex x
+EOF
+
+python3 - "$TMP_DIR/test7_tty.zsh" "$MODULE_FILE" "$TMP_DIR/fakebin" <<'PY'
+import os, pty, select, subprocess, sys, time
+
+script_file, mod_file, fakebin = sys.argv[1], sys.argv[2], sys.argv[3]
+master, slave = pty.openpty()
+os.set_blocking(master, False)
+env = dict(
+    os.environ,
+    TERM="xterm-256color",
+    OSTYPE="darwin24.0",
+    PATH=f"{fakebin}:{os.environ.get('PATH', '')}",
+)
+env.pop("OSC8_PROXY_DISABLE", None)
+p = subprocess.Popen(
+    ["zsh", "-f", script_file, mod_file],
+    stdin=slave,
+    stdout=slave,
+    stderr=slave,
+    close_fds=True,
+    start_new_session=True,
+    env=env,
+)
+os.close(slave)
+chunks = []
+end = time.time() + 5.0
+while time.time() < end:
+    r, _, _ = select.select([master], [], [], 0.1)
+    if r:
+        try:
+            d = os.read(master, 65536)
+            if d:
+                chunks.append(d)
+                continue
+        except OSError:
+            break
+    if p.poll() is not None:
+        # Drain any trailing output after child exit.
+        while True:
+            try:
+                d = os.read(master, 65536)
+                if not d:
+                    break
+                chunks.append(d)
+            except OSError:
+                break
+        break
+p.wait(timeout=5)
+os.close(master)
+out = b"".join(chunks).decode(errors="replace").replace("\r\n", "\n")
+assert p.returncode == 0, f"zsh exited {p.returncode}: {out!r}"
+assert "PROXY:--local -- codex --b x:IS_SANDBOX=" in out, f"missing codex proxy output: {out!r}"
+assert "PROXY:--local -- sandbox_cli --c y:IS_SANDBOX=1" in out, f"missing sandbox_cli proxy output: {out!r}"
+assert "DIRECT:codex:--b x:IS_SANDBOX=" in out, f"missing OSC8_PROXY_DISABLE fallback: {out!r}"
+PY
+
 print -r -- PASS

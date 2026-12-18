@@ -95,6 +95,7 @@ zt wait for \
   OMZL::grep.zsh \
   has'tmux' atload'ZSH_TMUX_FIXTERM=false; \
     ZSH_TMUX_CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}/tmux/tmux.conf; \
+    [[ -r $ZSH_TMUX_CONFIG ]] || ZSH_TMUX_CONFIG=${CONF_DIR:-$HOME/conf}/tmux/tmux.conf; \
     source "${ZDOTDIR:-$HOME/conf/zsh}/zshrc.d/tmux-launcher.zsh"; \
     compdef _zsh_tmux_plugin_run=tmux' \
     OMZP::tmux
@@ -173,7 +174,7 @@ zt wait for \
  # atinit'export AUTOSWITCH_DEFAULT_CONDAENV=base' bckim92/zsh-autoswitch-conda
 
 zt wait'[[ -n $WORK_ENV ]]' id-as'work-env' for \
-  "$XDG_CONFIG_HOME"/work/"$WORK_ENV"
+  "${CONF_DIR:-$HOME/conf}/work/$WORK_ENV"
 
 
 # ─── §8 Completions ───────────────────────────────────────────────────────────

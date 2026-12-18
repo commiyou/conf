@@ -2,10 +2,23 @@
 typeset -U path
 typeset -gU fpath
 
-[[ -r ${ZDOTDIR:-$HOME}/.path ]] && path=(${(f)"$(<"${ZDOTDIR:-$HOME}/.path")"} $path)
-[[ -r ${HOME}/.path ]] && path=(${(f)"$(<"${HOME}/.path")"} $path)
-path=("$HOME/bin" "$HOME/.local/bin" $path)
-[[ -n ${XDG_CONFIG_HOME:-} ]] && path+=("$XDG_CONFIG_HOME/bin")
+_conf_add_path_file() {
+  local f=$1 line
+  [[ -r $f ]] || return 0
+  local -a entries=()
+  for line in ${(f)"$(<"$f")"}; do
+    line=${line/#\~/$HOME}
+    [[ -n $line && -d $line ]] && entries+=("$line")
+  done
+  (( ${#entries} )) && path=($entries $path)
+}
+_conf_add_path_file "${ZDOTDIR:-$HOME}/.path"
+_conf_add_path_file "${HOME}/.path"
+unfunction _conf_add_path_file
+
+[[ -d "$HOME/bin" ]] && path=("$HOME/bin" $path)
+[[ -d "$HOME/.local/bin" ]] && path=("$HOME/.local/bin" $path)
+[[ -d "${CONF_DIR:-$HOME/conf}/bin" ]] && path+=("${CONF_DIR:-$HOME/conf}/bin")
 
 fpath=("$ZDOTDIR/completions" $fpath)
 

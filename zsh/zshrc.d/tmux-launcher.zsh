@@ -1,7 +1,11 @@
 # Use the installed launcher independently of Conda PATH ordering.
 # Adapted from the Oh My Zsh tmux plugin.
 ZSH_TMUX_FIXTERM=false
-ZSH_TMUX_CONFIG=${XDG_CONFIG_HOME:-$HOME/conf}/tmux/tmux.conf
+if [[ -r ${XDG_CONFIG_HOME:-$HOME/.config}/tmux/tmux.conf ]]; then
+  ZSH_TMUX_CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}/tmux/tmux.conf
+else
+  ZSH_TMUX_CONFIG=${CONF_DIR:-$HOME/conf}/tmux/tmux.conf
+fi
 
 function _zsh_tmux_plugin_run() {
   if [[ -n "$@" ]]; then

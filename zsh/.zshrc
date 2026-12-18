@@ -13,7 +13,7 @@ fi
 [[ -n ${ZDOTDIR:-} ]] || ZDOTDIR=${${(%):-%x}:A:h}
 export ZDOTDIR
 
-for config_file ($XDG_CONFIG_HOME/rc.d/*rc(N)) source "$config_file"
+for config_file (${CONF_DIR:-$HOME/conf}/rc.d/*rc(N)) source "$config_file"
 for config_file ($ZDOTDIR/zshrc.d/*.zsh(N)) source "$config_file"
 
 unset config_file
@@ -21,7 +21,6 @@ unset config_file
 [[ ! -f ~/.self.sh ]] || source ~/.self.sh
 
 # icode completion
-fpath=("$ZDOTDIR/.zsh/completions" $fpath)
 if (( $+functions[zicompinit] )); then
   zicompinit
 else

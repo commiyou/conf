@@ -11,10 +11,10 @@ unset TMOUT
 
 umask 022
 
-export ARTISTIC_STYLE_OPTIONS=${XDG_CONFIG_HOME}/astylerc
+export ARTISTIC_STYLE_OPTIONS="${CONF_DIR:-$HOME/conf}/astylerc"
 
-export RIPGREP_CONFIG_PATH=${XDG_CONFIG_HOME}/ripgreprc
+export RIPGREP_CONFIG_PATH="${CONF_DIR:-$HOME/conf}/ripgreprc"
 
-# Keep sops age private key outside XDG_CONFIG_HOME (~/conf is a public repo).
+# Keep sops age private key in ~/.config/sops rather than inside ~/conf.
 : "${SOPS_AGE_KEY_FILE:=$HOME/.config/sops/age/keys.txt}"
 export SOPS_AGE_KEY_FILE

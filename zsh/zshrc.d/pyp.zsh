@@ -1,1 +1,1 @@
-export PYP_CONFIG_PATH=$XDG_CONFIG_HOME/utils/pyp.py
+export PYP_CONFIG_PATH="${CONF_DIR:-$HOME/conf}/utils/pyp.py"

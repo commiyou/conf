@@ -15,4 +15,4 @@ alias afs='nocorrect afs'
 
 CORRECT_IGNORE_FILE='.*'
 CORRECT_IGNORE="[_|.]*"
-setopt correct_all   # CORRECT_IGNORE_FILE to ignore
+setopt correct       # correct command names only (avoid mis-correcting arguments)

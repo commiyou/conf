@@ -160,7 +160,7 @@ tools-mac:
 	  neovim \
 	  tmux git zsh starship \
 	  jq curl wget tree htop \
-	  gnu-sed coreutils || true
+	  gnu-sed coreutils eza navi mdcat || true
 	@$(ok) "Homebrew base tools installed"
 
 .PHONY: tools-linux

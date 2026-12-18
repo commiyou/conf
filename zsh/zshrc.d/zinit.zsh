@@ -105,14 +105,14 @@ zt wait for \
 # Install only when the command is absent; lbin/lman wire up links automatically
 
 zt wait binary from'gh-r' lman lbin for \
-  if'[[ -z $commands[eza]   ]]' @eza-community/eza \
+  if'[[ $OSTYPE == linux* && -z $commands[eza] ]]' @eza-community/eza \
   if'[[ -z $commands[fd]    ]]' @sharkdp/fd \
   if'[[ -z $commands[bat]   ]]' @sharkdp/bat \
   if'[[ -z $commands[delta] ]]' @dandavison/delta \
   if'[[ -z $commands[lazygit] ]]' @jesseduffield/lazygit \
   if'[[ -z $commands[gron]  ]]' @tomnomnom/gron \
   if'[[ -z $commands[jless] ]]' PaulJuliusMartinez/jless \
-  if'[[ -z $commands[mdcat] ]]' @swsnr/mdcat \
+  if'[[ $OSTYPE == linux* && -z $commands[mdcat] ]]' @swsnr/mdcat \
   if'[[ -z $commands[xsv]   ]]' BurntSushi/xsv \
   if'[[ -z $commands[sad]   ]]' ms-jpq/sad \
   id-as'fx-bin' lbin'fx* -> fx' if'[[ -z $commands[fx] ]]' antonmedv/fx \
@@ -133,8 +133,10 @@ zt wait binary from'gh-r' lman for \
   if'[[ $OSTYPE == linux* ]]' \
     lbin'**/codex-mixin -> codex-mixin' Edward-lyz/codex-mixin
 
+# eza, mdcat, and navi omit macOS arm64 gh-r assets (zinit falls back to Linux/Windows);
+# on macOS install via Homebrew (`make tools-mac`).
 zt wait binary from'gh-r' as'program' for \
-  id-as'navi' pick'navi' denisidoro/navi
+  if'[[ $OSTYPE == linux* && -z $commands[navi] ]]' id-as'navi' pick'navi' denisidoro/navi
 
 # git-extras: make build; deferred fine since git-* are non-core commands
 zt wait for \

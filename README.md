@@ -1,24 +1,22 @@
 # conf
 
-Personal dotfiles — lives at `~/conf` (doubles as `XDG_CONFIG_HOME`).
+Personal dotfiles — lives at `~/conf` (`CONF_DIR=~/conf`; `XDG_CONFIG_HOME` stays standard `~/.config` with symlinks).
 
 ## Design
 
-The repo is the config directory.  Setting `XDG_CONFIG_HOME=~/conf` means tools
-that respect XDG (neovim, zsh, etc.) find their configs automatically with no
-symlinks needed.  Only a handful of tools that hard-code `~/.foo` paths require
-a one-time symlink.
+The repo lives at `~/conf` while `XDG_CONFIG_HOME` stays `~/.config`, and managed config directories (`zsh`, `nvim`, `tmux`, `git`, `ruff`, `vim`, `lvim`, `cheat`) are symlinked into `~/.config/`. This keeps third-party runtime/credential files in `~/.config/` out of the public repo while keeping tools working seamlessly.
 
 ```
 ~/conf/
-├── nvim/           → picked up by neovim via XDG_CONFIG_HOME
-├── zsh/            → ZDOTDIR set in ~/.zshenv
-├── tmux/.tmux.conf → symlinked to ~/.tmux.conf
-├── git/config      → symlinked to ~/.gitconfig
+├── nvim/           → symlinked to ~/.config/nvim
+├── zsh/            → symlinked to ~/.config/zsh (ZDOTDIR set in profile)
+├── tmux/           → symlinked to ~/.config/tmux
+├── git/            → symlinked to ~/.config/git
 ├── bin/            → added to PATH via profile
-├── profile         → sets XDG vars, PATH, ZDOTDIR
+├── profile         → sets CONF_DIR, XDG vars, cross-platform PATH, ZDOTDIR
 └── Makefile        → bootstrap targets
 ```
+Machine-local cross-process env vars/secrets live in `~/.env.local` (mode `600`, sourced by `profile`); interactive overrides live in `~/.self.sh`.
 
 ## Quick start
 
@@ -33,9 +31,10 @@ exec zsh              # reload shell
 
 | Target | What it does |
 |---|---|
-| `make install` | Full bootstrap: zsh + nvim + tmux + git + bin |
-| `make zsh` | Append `ZDOTDIR` and `profile` source to `~/.zshenv` |
-| `make nvim` | Symlink `~/.config/nvim` if `XDG_CONFIG_HOME` isn't already `~/conf` |
+| `make install` | Full bootstrap: zsh + xdg + nvim + tmux + git + bin |
+| `make xdg` | Symlink managed dirs (`zsh`, `nvim`, `tmux`, `git`, `ruff`, `vim`, `lvim`, `cheat`) into `~/.config/` |
+| `make zsh` | Append `profile` source and `ZDOTDIR` to `~/.zshenv` |
+| `make nvim` | Symlink `~/.config/nvim → ~/conf/nvim` |
 | `make tmux` | Symlink `~/.tmux.conf → ~/conf/tmux/.tmux.conf` |
 | `make git` | Symlink `~/.gitconfig → ~/conf/git/config` |
 | `make bin` | Mark all scripts in `bin/` executable |

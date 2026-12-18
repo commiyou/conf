@@ -12,7 +12,7 @@ typeset -gr FAKE_BIN=$TEST_ROOT/fake-bin
 
 cleanup() {
   trap - EXIT INT TERM
-  [[ -d $TEST_ROOT ]] && rm -r -- "$TEST_ROOT"
+  [[ -d $TEST_ROOT ]] && rm -rf -- "$TEST_ROOT"
 }
 trap cleanup EXIT INT TERM
 

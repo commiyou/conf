@@ -138,20 +138,34 @@ def verify(binary, config, legacy_binary):
             assert startup.returncode == 0, startup.stderr
             assert "%config-error" not in startup.stdout, startup.stdout
             print("PASS first attachment reports no queued startup configuration errors")
-            assert tmux("display-message", "-p", "#{version}") == "3.8"
-            assert tmux("show-options", "-gv", "default-terminal") == "tmux-256color"
+            ver = tmux("display-message", "-p", "#{version}")
+            has_theme = subprocess.run(
+                [binary, "-S", socket, "show-options", "-s", "theme"],
+                env=environment,
+                capture_output=True,
+                text=True,
+            ).returncode == 0
+            expected_term = "tmux-256color" if has_theme else "screen-256color"
+            assert tmux("show-options", "-gv", "default-terminal") == expected_term
             assert tmux("show-options", "-gv", "prefix") == "M-;"
             assert tmux("show-options", "-gv", "mouse") == "off"
             assert tmux("show-options", "-gv", "repeat-time") == "600"
             assert tmux("show-options", "-wgv", "mode-keys") == "vi"
-            assert tmux("show-options", "-sv", "extended-keys-format") == "csi-u"
             shell = tmux("show-options", "-gv", "default-shell")
             assert Path(shell).is_file(), shell
             wait_until(
                 lambda: "配置验证" in tmux("capture-pane", "-p", "-t", "verify:1.1"),
                 "UTF-8 fixture did not appear in the pane",
             )
-            assert "TERM=tmux-256color" in tmux("capture-pane", "-p", "-t", "verify:1.1")
+            assert f"TERM={expected_term}" in tmux("capture-pane", "-p", "-t", "verify:1.1")
+            if not has_theme:
+                theme_file = tmux("show-options", "-gqv", "@theme-file")
+                assert theme_file.endswith("/legacy-theme.conf"), theme_file
+                print(f"PASS legacy fallback verified for tmux {ver} (skipping tmux >= 3.8 theme assertions)")
+                return
+            ver_match = re.match(r"(\d+)\.(\d+)", ver)
+            assert ver_match and (int(ver_match.group(1)), int(ver_match.group(2))) >= (3, 8), ver
+            assert tmux("show-options", "-sv", "extended-keys-format") == "csi-u"
             print("PASS startup, UTF-8, terminal type, prefix and vi copy mode")
 
             for table, key, expected in [

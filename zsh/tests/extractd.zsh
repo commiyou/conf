@@ -6,7 +6,8 @@ setopt err_return no_unset pipe_fail
 typeset -gr TEST_DIR=${0:A:h}
 typeset -gr ZSH_DIR=${TEST_DIR:h}
 typeset -gr FUNCTIONS_FILE=$ZSH_DIR/zshrc.d/functions.zsh
-typeset -gr TEST_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/extractd-test.XXXXXX")
+typeset -gr _TEST_ROOT_RAW=$(mktemp -d "${TMPDIR:-/tmp}/extractd-test.XXXXXX")
+typeset -gr TEST_ROOT=${_TEST_ROOT_RAW:A}
 typeset -gr WORK_DIR=$TEST_ROOT/work
 typeset -gr EXTRACT_LOG=$TEST_ROOT/extract.log
 typeset -g EXTRACT_STATUS=0

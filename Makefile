@@ -22,7 +22,8 @@ wrn = printf "  $(YELLOW)!$(RESET)  %s\n"
 .PHONY: help
 help:
 	@printf "\n$(CYAN)conf dotfiles$(RESET) — $(HOME)/conf\n\n"
-	@printf "  $(GREEN)make install$(RESET)        full bootstrap (zsh + nvim + tmux + git + bin)\n"
+	@printf "  $(GREEN)make install$(RESET)        full bootstrap (zsh + xdg + nvim + tmux + git + bin)\n"
+	@printf "  $(GREEN)make xdg$(RESET)             symlink managed dirs into ~/.config\n"
 	@printf "  $(GREEN)make zsh$(RESET)             wire ZDOTDIR → this repo\n"
 	@printf "  $(GREEN)make nvim$(RESET)            symlink nvim config\n"
 	@printf "  $(GREEN)make tmux$(RESET)            symlink ~/.tmux.conf\n"
@@ -36,8 +37,26 @@ help:
 
 # ── install (meta) ────────────────────────────────────────────────────────────
 .PHONY: install
-install: zsh nvim tmux git bin
+install: zsh xdg nvim tmux git bin
 	@$(ok) "bootstrap complete — open a new shell to apply changes"
+
+# ── xdg ───────────────────────────────────────────────────────────────────────
+.PHONY: xdg
+xdg:
+	@$(inf) "linking managed dirs into XDG_CONFIG_HOME"
+	@xdg=$${XDG_CONFIG_HOME:-$(HOME)/.config}; \
+	  mkdir -p "$$xdg"; \
+	  for dir in zsh nvim tmux git ruff vim lvim cheat; do \
+	    target="$$xdg/$$dir"; src="$(CONF)/$$dir"; \
+	    if [ -L "$$target" ] && [ "$$(readlink "$$target")" = "$$src" ]; then \
+	      $(wrn) "$$target already linked — skipping"; \
+	    elif [ -e "$$target" ]; then \
+	      $(wrn) "$$target already exists — skipping"; \
+	    else \
+	      ln -s "$$src" "$$target"; \
+	      $(ok) "symlinked $$target → $$src"; \
+	    fi; \
+	  done
 
 # ── zsh ───────────────────────────────────────────────────────────────────────
 .PHONY: zsh
@@ -64,16 +83,16 @@ zsh:
 .PHONY: nvim
 nvim:
 	@$(inf) "configuring neovim"
-	@# When XDG_CONFIG_HOME=~/conf, nvim is found automatically.
-	@# Only create a symlink if XDG_CONFIG_HOME differs from this repo.
 	@xdg=$${XDG_CONFIG_HOME:-$(HOME)/.config}; \
-	  if [ "$$xdg" = "$(CONF)" ]; then \
-	    $(ok) "XDG_CONFIG_HOME=~/conf — nvim already found at $(CONF)/nvim"; \
-	  elif [ -e "$$xdg/nvim" ]; then \
-	    $(wrn) "$$xdg/nvim already exists — skipping"; \
+	  mkdir -p "$$xdg"; \
+	  target="$$xdg/nvim"; src="$(CONF)/nvim"; \
+	  if [ -L "$$target" ] && [ "$$(readlink "$$target")" = "$$src" ]; then \
+	    $(wrn) "$$target already linked — skipping"; \
+	  elif [ -e "$$target" ]; then \
+	    $(wrn) "$$target already exists — skipping"; \
 	  else \
-	    ln -sf "$(CONF)/nvim" "$$xdg/nvim"; \
-	    $(ok) "symlinked $$xdg/nvim → $(CONF)/nvim"; \
+	    ln -s "$$src" "$$target"; \
+	    $(ok) "symlinked $$target → $$src"; \
 	  fi
 
 # ── tmux ──────────────────────────────────────────────────────────────────────

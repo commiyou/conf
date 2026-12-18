@@ -3,7 +3,17 @@
 : "${CONF_DIR:="$HOME/conf"}"
 export CONF_DIR
 
-: "${XDG_CONFIG_HOME:="$HOME/.config"}"
+# Auto-migrate empty or legacy XDG_CONFIG_HOME pointing at ~/conf (e.g. inherited from older sessions)
+case "${XDG_CONFIG_HOME:-}" in
+  ""|"$CONF_DIR"|"$CONF_DIR/"|"$HOME/conf"|"$HOME/conf/"|"~/conf"|"~/conf/")
+    XDG_CONFIG_HOME="$HOME/.config"
+    ;;
+  *)
+    if [ -d "$XDG_CONFIG_HOME" ] && [ -d "$CONF_DIR" ] && [ "$XDG_CONFIG_HOME" -ef "$CONF_DIR" ]; then
+      XDG_CONFIG_HOME="$HOME/.config"
+    fi
+    ;;
+esac
 export XDG_CONFIG_HOME
 : "${XDG_CACHE_HOME:="$HOME/.cache"}"
 export XDG_CACHE_HOME

@@ -78,7 +78,7 @@ elif [ -d "$1" ]; then
 	# Avoid falling through to `less DIR` when a directory has no entries.
 	if [ -n "$(command ls -A "$1" 2>/dev/null)" ]; then
 		if has_cmd eza; then
-			eza -hl --git --color=always --icons "$1"
+			eza -hl --git --color=always --icons=always -- "$1"
 		elif has_cmd exa; then
 			exa -hl --color=always --icons "$1"
 		else

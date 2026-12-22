@@ -72,6 +72,8 @@ unset -f _conf_path_prepend _conf_path_append
 
 export EDITOR=vim
 export LESS="-igRFX"
+# Use libusb backend on macOS to avoid legacy usb_osx.cpp e00002ed disconnects (e.g. OnePlus/OPPO).
+[ "$(uname -s)" = "Darwin" ] && export ADB_LIBUSB=1
 
 [ -f "$CONF_DIR/zsh/.zshrc" ] && export ZDOTDIR="$CONF_DIR/zsh"
 

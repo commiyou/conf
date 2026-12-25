@@ -59,11 +59,9 @@ zinit depth'1' light-mode lucid for jeffreytse/zsh-vi-mode
 
 
 # ─── §4 Deferred: environment ─────────────────────────────────────────────────
+# LS_COLORS and completion list-colors are managed synchronously in zshrc.d/theme.zsh.
 
 zt wait for \
-  eval'if (( $+commands[gdircolors] )); then gdircolors -b LS_COLORS; elif (( $+commands[dircolors] )); then dircolors -b LS_COLORS; fi' \
-  atload'[[ -n ${LS_COLORS-} ]] && zstyle ":completion:*" list-colors ${(s.:.)LS_COLORS}' \
-  commiyou/LS_COLORS \
   trigger-load'!zhooks' agkozak/zhooks \
   trigger-load'!gencomp' blockf \
     atload'export GENCOMP_DIR=${ZDOTDIR:-$HOME}/completions/' Aloxaf/gencomp \
@@ -95,7 +93,8 @@ zt wait for \
   trigger-load'!x;!extract' OMZP::extract \
   trigger-load'!fuck' OMZP::thefuck \
   OMZL::clipboard.zsh \
-  OMZL::completion.zsh \
+  atload'[[ -n ${LS_COLORS-} ]] && zstyle ":completion:*" list-colors "${(s.:.)LS_COLORS}"' \
+    OMZL::completion.zsh \
   OMZL::functions.zsh \
   OMZL::grep.zsh \
   has'tmux' atload'ZSH_TMUX_FIXTERM=false; \

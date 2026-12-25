@@ -7,14 +7,18 @@ alias n1ip="dig +short myip.opendns.com @resolver1.opendns.com"
 alias n1ips="ifconfig -a | grep -o 'inet6\? \(addr:\)\?\s\?\(\(\([0-9]\+\.\)\{3\}[0-9]\+\)\|[a-fA-F0-9:]\+\)' | awk '{ sub(/inet6? (addr:)? ?/, \"\"); print }'"
 alias recently_changed='find . -newerct "15 minute ago" -print'
 recently_changed_x() { find . -newerct "$1 minute ago" -print; }
-# Detect which `ls` flavor is in use
-if ls --color >/dev/null 2>&1; then # GNU `ls`
-	colorflag="--color=auto"
-else # macOS `ls`
-	colorflag="-G"
-	export LSCOLORS='BxBxhxDxfxhxhxhxhxcxcx'
+# Detect which `ls` flavor is in use (prefer Homebrew GNU `gls` on macOS so LS_COLORS applies immediately)
+if command -v gls >/dev/null 2>&1; then
+	alias ls="gls --color=auto"
+elif ls --version >/dev/null 2>&1 && ls --color >/dev/null 2>&1; then # GNU `ls`
+	alias ls="ls --color=auto"
+elif ls --color >/dev/null 2>&1; then # modern BSD `ls` (ignores LS_COLORS, uses LSCOLORS)
+	export LSCOLORS='ExGxFxdxCxDxDxhbadExEx'
+	alias ls="ls --color=auto"
+else # legacy macOS `ls`
+	export LSCOLORS='ExGxFxdxCxDxDxhbadExEx'
+	alias ls="ls -G"
 fi
-alias ls="ls ${colorflag}"
 alias l="ls -lhF"
 alias ll="ls -lF"
 alias la="ls -lhFa"

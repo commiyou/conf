@@ -99,7 +99,7 @@ tmux_conf_theme_status_attr='none'
 #     - #{username}
 #     - #{username_ssh}
 #tmux_conf_theme_terminal_title='#([ -n "$SSH_CONNECTION" ] && echo $SSH_CONNECTION | cut -f3 -d " " || echo "#h") ❐ #S ● #I #W'
-tmux_conf_theme_terminal_title='#h ❐ #S ● #I #W'
+tmux_conf_theme_terminal_title='#S:#W'
 
 # window status style
 #   - built-in variables are:

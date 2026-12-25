@@ -8,13 +8,22 @@ else
 fi
 
 function _zsh_tmux_plugin_run() {
+  local tmux_bin="$HOME/.local/bin/tmux"
+  if [[ ! -x "$tmux_bin" ]]; then
+    tmux_bin="$(whence -p tmux 2>/dev/null)"
+  fi
+  if [[ -z "$tmux_bin" || ! -x "$tmux_bin" ]]; then
+    print -u2 -r -- "tmux: executable not found"
+    return 127
+  fi
+
   if [[ -n "$@" ]]; then
-    command "$HOME/.local/bin/tmux" "$@"
+    command "$tmux_bin" "$@"
     return $?
   fi
 
   local -a tmux_cmd
-  tmux_cmd=(command "$HOME/.local/bin/tmux")
+  tmux_cmd=(command "$tmux_bin")
   [[ "$ZSH_TMUX_ITERM2" == "true" ]] && tmux_cmd+=(-CC)
   [[ "$ZSH_TMUX_UNICODE" == "true" ]] && tmux_cmd+=(-u)
 

@@ -30,7 +30,7 @@
         {
           "action": "HighlightTrigger",
           "matchType": 0,
-          "parameter": "{#ff9300,}",
+          "parameter": "{#be4f0c,}",
           "partial": false,
           "contentregex": "",
           "regex": "HumanMessage|ToolMessage|AIMessage",
@@ -39,7 +39,7 @@
         {
           "action": "HighlightTrigger",
           "matchType": 0,
-          "parameter": "{#8cf800,}",
+          "parameter": "{#0b7285,}",
           "partial": false,
           "contentregex": "",
           "regex": "File \"[^\\\"]+\", line \\d+, in ",
@@ -48,7 +48,7 @@
         {
           "action": "HighlightTrigger",
           "matchType": 0,
-          "parameter": "{#ff2600,}",
+          "parameter": "{#c41a5c,}",
           "partial": false,
           "contentregex": "",
           "regex": "^[A-Za-z\\.]+(E|e)rror",
@@ -57,7 +57,7 @@
         {
           "action": "HighlightTrigger",
           "matchType": 0,
-          "parameter": "{#ff9300,}",
+          "parameter": "{#be4f0c,}",
           "partial": false,
           "contentregex": "",
           "regex": "(W|w)arning\n",
@@ -66,7 +66,7 @@
         {
           "action": "HighlightTrigger",
           "matchType": 0,
-          "parameter": "{#ff2600,}",
+          "parameter": "{#c41a5c,}",
           "partial": false,
           "contentregex": "",
           "regex": "[A-Za-z]+Exception\n",

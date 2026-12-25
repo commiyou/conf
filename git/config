@@ -34,22 +34,17 @@
   # Don't consider trailing space change as a cause for merge conflicts
   whitespace = -trailing-space
   autocrlf = input
-	pager = diff-so-fancy | less --tabs=4 -RFX
-	quotepath = false
-[credential]
-	helper = store
+  pager = sh -c 'if command -v delta >/dev/null 2>&1 && delta --version >/dev/null 2>&1; then exec delta; else exec less --tabs=4 -RFX; fi'
+  quotepath = false
 [pull]
-	rebase = true
+  rebase = true
 [interactive]
-	diffFilter = diff-so-fancy --patch
+  diffFilter = sh -c 'if command -v delta >/dev/null 2>&1 && delta --version >/dev/null 2>&1; then exec delta --color-only; else exec cat; fi'
+[init]
+  defaultBranch = master
 [includeIf "gitdir:~/conf/*"]
-  path = ~/conf/git/gitconfig-github
-[includeIf "gitdir:/home/data2/fserver"]
   path = ~/conf/git/gitconfig-github
 [includeIf "gitdir:~/work/*"]
   path = ~/.gitconfig-work
-[user]
-	email = commiyou@gmail.com
-	name = commiyou
-[init]
-	defaultBranch = master
+[include]
+  path = ~/.gitconfig.local

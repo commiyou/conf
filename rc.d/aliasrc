@@ -54,7 +54,7 @@ alias k91="kill -9 %1"
 alias k92="kill -9 %2"
 alias k93="kill -9 %3"
 alias k94="kill -9 %4"
-alias grep="grep --color -a"
+alias grep="LC_ALL=C grep --color=auto -a"
 alias sgrep='grep -R -n -H -C 5 -a exclude-dir={.git,.svn,CVS} '
 alias ack="ack --color"
 
@@ -66,7 +66,6 @@ alias fd="fd -I"
 # fix sort bug
 alias sort="LC_ALL=C sort"
 alias uniq="LC_ALL=C uniq"
-alias grep="LC_ALL=C grep"
 
 alias awkt='LC_ALL=C awk -F"\t" -v OFS="\t"'
 alias cutt="cut -d$'\t'"

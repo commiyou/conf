@@ -40,8 +40,8 @@ class TerminalClient:
             return
         self.output.extend(data)
         colors = {
-            "light": {10: "4c4c/4f4f/6969", 11: "efef/f1f1/f5f5"},
-            "dark": {10: "cdcd/d6d6/f4f4", 11: "1e1e/1e1e/2e2e"},
+            "light": {10: "2626/2828/2e2e", 11: "f8f8/f6f6/f2f2"},
+            "dark": {10: "f4f4/f4f4/efef", 11: "2525/2626/2b2b"},
         }
         for match in re.finditer(rb"\x1b\](10|11);\?(?:\x07|\x1b\\)", data):
             slot = int(match[1])
@@ -161,7 +161,12 @@ def verify(binary, config, legacy_binary):
             if not has_theme:
                 theme_file = tmux("show-options", "-gqv", "@theme-file")
                 assert theme_file.endswith("/legacy-theme.conf"), theme_file
-                print(f"PASS legacy fallback verified for tmux {ver} (skipping tmux >= 3.8 theme assertions)")
+                overrides = tmux("show-options", "-g", "terminal-overrides")
+                assert ":Tc" in overrides, f"legacy terminal-overrides dropped :Tc: {overrides}"
+                for _ in range(2):
+                    tmux("source-file", str(config))
+                assert tmux("show-options", "-g", "terminal-overrides") == overrides
+                print(f"PASS legacy fallback + :Tc + reload verified for tmux {ver} (skipping tmux >= 3.8 theme assertions)")
                 return
             ver_match = re.match(r"(\d+)\.(\d+)", ver)
             assert ver_match and (int(ver_match.group(1)), int(ver_match.group(2))) >= (3, 8), ver
@@ -224,13 +229,13 @@ def verify(binary, config, legacy_binary):
                 client.output.clear()
                 tmux("refresh-client", "-S", "-t", client.name)
 
-            expected_backgrounds = {"light": b"48;2;239;241;245", "dark": b"48;2;30;30;46"}
+            expected_backgrounds = {"light": b"48;2;248;246;242", "dark": b"48;2;37;38;43"}
             for client in clients:
                 wait_until(
                     lambda: expected_backgrounds[client.theme] in client.output,
-                    f"missing {client.theme} Catppuccin background in rendered status bar",
+                    f"missing {client.theme} Monokai-Tuned background in rendered status bar",
                 )
-            print("PASS simultaneous light/dark clients render Latte/Mocha independently")
+            print("PASS simultaneous light/dark clients render Monokai-Tuned Light/Dark independently")
 
             first = clients[0]
             first.report_theme("dark")
@@ -329,10 +334,19 @@ def verify(binary, config, legacy_binary):
             assert ".local/bin/tmux" in report, "the zsh frontend still resolves tmux through PATH"
             screen = tmux("capture-pane", "-p", "-t", "verify:1.2")
             assert not re.search(r"parse error|no such option|unknown file attribute", screen), screen
-            for index, path in enumerate([
-                "$HOME/miniconda3/bin:$PATH",
-                "$HOME/src/fserver/.venv/bin:$HOME/.local/bin:/usr/bin:/bin",
-            ]):
+            expected_version = f"tmux {ver}"
+            has_local_wrapper = os.access(Path.home() / ".local/bin/tmux", os.X_OK)
+            if has_local_wrapper:
+                test_paths = [
+                    "$HOME/miniconda3/bin:$PATH",
+                    "$HOME/src/fserver/.venv/bin:$HOME/.local/bin:/usr/bin:/bin",
+                ]
+            else:
+                test_paths = [
+                    "$HOME/miniconda3/bin:$PATH",
+                    f"{Path(binary).parent}:/usr/bin:/bin",
+                ]
+            for index, path in enumerate(test_paths):
                 version_report = Path(temporary) / f"launcher-version-{index}.txt"
                 tmux("send-keys", "-t", "verify:1.2", "-l", f'export PATH="{path}"')
                 tmux("send-keys", "-t", "verify:1.2", "Enter")
@@ -341,11 +355,11 @@ def verify(binary, config, legacy_binary):
                 tmux("send-keys", "-t", "verify:1.2", "Enter")
                 wait_until(
                     lambda: version_report.exists()
-                    and version_report.read_text().strip() == "tmux 3.8",
-                    "the pinned tmux frontend did not run",
+                    and version_report.read_text().strip() == expected_version,
+                    f"the tmux frontend did not report {expected_version}",
                 )
-                assert version_report.read_text().strip() == "tmux 3.8"
-            print("PASS real zsh startup and pinned launcher under Conda/venv PATH changes")
+                assert version_report.read_text().strip() == expected_version
+            print("PASS real zsh startup and tmux launcher under PATH changes")
 
             ready_path = Path(temporary) / "key-input-ready"
             result_path = Path(temporary) / "key-input.json"
@@ -411,20 +425,20 @@ time.sleep(5)
                 int(slot): tuple(int(channel[:2], 16) for channel in (red, green, blue))
                 for slot, red, green, blue in replies
             }
-            assert colors == {10: (76, 79, 105), 11: (239, 241, 245)}, colors
+            assert colors == {10: (38, 40, 46), 11: (248, 246, 242)}, colors
             print("PASS application OSC 10/11 queries receive the terminal's light foreground/background")
 
             pairs = {
-                "Latte text": ("#4c4f69", "#eff1f5"),
-                "Latte muted": ("#5c5f77", "#eff1f5"),
-                "Latte selection": ("#4c4f69", "#ccd0da"),
-                "Latte accent": ("#ffffff", "#1e66f5"),
-                "Latte alert": ("#eff1f5", "#d20f39"),
-                "Mocha text": ("#cdd6f4", "#1e1e2e"),
-                "Mocha muted": ("#a6adc8", "#1e1e2e"),
-                "Mocha selection": ("#cdd6f4", "#313244"),
-                "Mocha accent": ("#1e1e2e", "#89b4fa"),
-                "Mocha alert": ("#1e1e2e", "#f38ba8"),
+                "Monokai-Tuned Light text": ("#26282e", "#f8f6f2"),
+                "Monokai-Tuned Light muted": ("#5e6370", "#f8f6f2"),
+                "Monokai-Tuned Light selection": ("#26282e", "#e5e0d6"),
+                "Monokai-Tuned Light accent": ("#ffffff", "#0b7285"),
+                "Monokai-Tuned Light alert": ("#f8f6f2", "#c41a5c"),
+                "Monokai-Tuned Dark text": ("#f4f4ef", "#25262b"),
+                "Monokai-Tuned Dark muted": ("#9a9ea8", "#25262b"),
+                "Monokai-Tuned Dark selection": ("#f4f4ef", "#343640"),
+                "Monokai-Tuned Dark accent": ("#25262b", "#66d9ef"),
+                "Monokai-Tuned Dark alert": ("#25262b", "#ff5c8a"),
             }
             for label, pair in pairs.items():
                 ratio = contrast(*pair)

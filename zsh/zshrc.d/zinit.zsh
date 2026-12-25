@@ -12,11 +12,16 @@ typeset -A ZINIT=(
 hash -d zinit="${ZINIT[HOME_DIR]}"
 
 if [[ ! -f $ZINIT[BIN_DIR]/zinit.zsh ]]; then
+  if [[ ${CONF_OFFLINE:-0} == 1 ]]; then
+    return 0
+  fi
   print -P "%F{33}▓▒░ %F{220}Installing zinit…%f"
   command mkdir -p "$ZINIT[HOME_DIR]" && command chmod g-rwX "$ZINIT[HOME_DIR]"
-  command git clone https://github.com/zdharma-continuum/zinit "$ZINIT[BIN_DIR]" && \
-    print -P "%F{34}▓▒░ Installation successful.%f" || \
-    print -P "%F{160}▓▒░ Clone failed.%f"
+  command git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=10 clone --depth 1 https://github.com/zdharma-continuum/zinit "$ZINIT[BIN_DIR]" && \
+    print -P "%F{34}▓▒░ Installation successful.%f" || {
+    print -P "%F{160}▓▒░ Clone failed (offline fallback).%f"
+    return 0
+  }
 fi
 
 source "${ZINIT[BIN_DIR]}/zinit.zsh"
@@ -37,7 +42,7 @@ zt for \
 # Synchronous: p10k instant-prompt demands the theme load before first prompt
 
 zt for \
-  atload"[[ -f ${ZDOTDIR:-$HOME}/.p10k.zsh ]] && source ${ZDOTDIR:-$HOME}/.p10k.zsh" \
+  atload"[[ -f ${ZDOTDIR:-$HOME}/.p10k.zsh ]] && source ${ZDOTDIR:-$HOME}/.p10k.zsh; (( \$+functions[_conf_apply_p10k_theme] )) && _conf_apply_p10k_theme" \
   romkatv/powerlevel10k
 
 
@@ -56,8 +61,8 @@ zinit depth'1' light-mode lucid for jeffreytse/zsh-vi-mode
 # ─── §4 Deferred: environment ─────────────────────────────────────────────────
 
 zt wait for \
-  eval'dircolors -b LS_COLORS' \
-  atload'zstyle ":completion:*" list-colors ${(s.:.)LS_COLORS}' \
+  eval'if (( $+commands[gdircolors] )); then gdircolors -b LS_COLORS; elif (( $+commands[dircolors] )); then dircolors -b LS_COLORS; fi' \
+  atload'[[ -n ${LS_COLORS-} ]] && zstyle ":completion:*" list-colors ${(s.:.)LS_COLORS}' \
   commiyou/LS_COLORS \
   trigger-load'!zhooks' agkozak/zhooks \
   trigger-load'!gencomp' blockf \

@@ -11,13 +11,8 @@ return {
       -- vim.g.sonokai_enable_italic = 1
       vim.g.sonokai_disable_italic_comment = 1
       vim.g.sonokai_style = "default"
+      -- Align comment/muted contrast with Monokai-Tuned Dark (#9a9ea8, ~5.6:1).
+      vim.g.sonokai_colors_override = { grey = { "#9a9ea8", "247" } }
     end,
-  },
-  {
-    "AstroNvim/astroui",
-    ---@type AstroUIOpts
-    opts = {
-      colorscheme = "sonokai",
-    },
   },
 }

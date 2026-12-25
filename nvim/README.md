@@ -18,6 +18,30 @@
 - [TODO 注释](#todo-注释)
 - [其他工具](#其他工具)
 - [命令行模式](#命令行模式)
+- [浅色与深色主题](#浅色与深色主题)
+
+---
+
+## 浅色与深色主题
+
+| 操作 | 效果 |
+|------|------|
+| `<leader>ub`（空格 → u → b） | 切换浅色 / 深色主题 |
+| `:Theme light` | AstroLight 浅色主题 |
+| `:Theme dark` | Sonokai 深色主题 |
+| `:ThemeToggle` | 切换主题 |
+
+`<leader>uT` 用于 treesitter context。
+
+主题切换同时设置 `background` 和 `colorscheme`，状态栏随 colorscheme 更新。
+启动及运行中自动跟随终端深浅色（`OptionSet background` / OSC 11 / mode 2031），在 `astrolight`（浅色）与 `sonokai`（深色）间切换，主题逻辑集中在 `lua/theme.lua`。
+手动切换命令作用于当前 Neovim 进程。
+
+配置更新后，新开 Neovim 即可使用。现有会话可通过以下命令加载主题模块。
+
+```vim
+:lua dofile(vim.fn.stdpath("config") .. "/lua/theme.lua").setup()
+```
 
 ---
 

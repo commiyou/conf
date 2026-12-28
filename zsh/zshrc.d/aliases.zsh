@@ -11,30 +11,15 @@ hash -d lvim="$XDG_DATA_HOME"/lunarvim/
 hash -d cheat="$XDG_DATA_HOME"/cheat/cheatsheets/personal
 
 # vim last modified file in current dir
-alias -g NF='*(.om[1])' # newest file
-alias -g ND='*(/om[1])' # newest directory
 alias vn='vim *(.om[1]^D)'
 
-alias -g L=" | LANG=C.utf8 less"
-alias -g LC="| command less -R" # less with colors support
+alias -g L=" | LESSCHARSET=utf-8 less"
 alias -g EG=" | LC_ALL=C command egrep -i --color=auto -a"
-alias -g NE="2> /dev/null"
-alias -g NUL="> /dev/null 2>&1"
-alias -g GBK=" | iconv -f utf8 -t gb18030 -c"
-alias -g UTF=" | iconv -f gb18030 -t utf8 -c"
-alias -g LU=" | iconv -f utf8 -t gb18030 -c | less"
-alias -g LG=" | iconv -f gb18030 -t utf8 -c | less"
-alias -g TR1=" | tr '' '\t'"
-alias -g TR,=" | tr ',' '\t'"
-alias -g CSV=" | tr '\t' ',' "
+alias -g G=" | LC_ALL=C command grep -i --color=auto -a"
 _column_no() {
   sep="${1:-\t}"
   head -1 | xargs -n1 -d"$sep" | cat -n
 }
-#alias -g CNO=" | _column_no"
-#alias -g H1=" | head -1"
-#alias -g T1=" | tail -1"
-#alias -g WL=" | wc -l"
 if type wslview >/dev/null; then
   alias open="wslview"
 elif type xdg-open >/dev/null; then

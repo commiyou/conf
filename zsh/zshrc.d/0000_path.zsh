@@ -16,9 +16,9 @@ _conf_add_path_file "${ZDOTDIR:-$HOME}/.path"
 _conf_add_path_file "${HOME}/.path"
 unfunction _conf_add_path_file
 
+[[ -d "${CONF_DIR:-$HOME/conf}/bin" ]] && path=("${CONF_DIR:-$HOME/conf}/bin" $path)
 [[ -d "$HOME/bin" ]] && path=("$HOME/bin" $path)
 [[ -d "$HOME/.local/bin" ]] && path=("$HOME/.local/bin" $path)
-[[ -d "${CONF_DIR:-$HOME/conf}/bin" ]] && path+=("${CONF_DIR:-$HOME/conf}/bin")
 
 fpath=("$ZDOTDIR/completions" $fpath)
 

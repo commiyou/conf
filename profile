@@ -51,7 +51,6 @@ _conf_path_append() {
 }
 
 # Lower-priority extra tool directories (appended if present)
-_conf_path_append "$CONF_DIR/bin"
 _conf_path_append "$XDG_DATA_HOME/zinit/polaris/bin"
 _conf_path_append "$HOME/.cargo/bin"
 _conf_path_append "$HOME/.dotnet/tools"
@@ -64,6 +63,7 @@ _conf_path_prepend "/opt/homebrew/Caskroom/miniconda/base/condabin"
 _conf_path_prepend "/opt/homebrew/Caskroom/miniconda/base/bin"
 _conf_path_prepend "/opt/homebrew/sbin"
 _conf_path_prepend "/opt/homebrew/bin"
+_conf_path_prepend "$CONF_DIR/bin"
 _conf_path_prepend "$HOME/bin"
 _conf_path_prepend "$HOME/.local/bin"
 

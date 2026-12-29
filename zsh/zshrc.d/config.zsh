@@ -7,14 +7,5 @@ typeset -g HIST_STAMPS="yyyy-mm-dd"
 # Highlight section titles in manual pages.
 export LESS_TERMCAP_md=$'\e[1;33m'
 export LESS_TERMCAP_me=$'\e[0m'
-unset TMOUT
-
-umask 022
-
-export ARTISTIC_STYLE_OPTIONS="${CONF_DIR:-$HOME/conf}/astylerc"
 
 export RIPGREP_CONFIG_PATH="${CONF_DIR:-$HOME/conf}/ripgreprc"
-
-# Keep sops age private key in ~/.config/sops rather than inside ~/conf.
-: "${SOPS_AGE_KEY_FILE:=$HOME/.config/sops/age/keys.txt}"
-export SOPS_AGE_KEY_FILE

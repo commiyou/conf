@@ -4638,10 +4638,13 @@
                         ]
                     },
                     {
-                        "description": "Right Command tap -> AgySnap (screenshot + voice router)",
+                        "description": "Right Command -> tap: AgySnap (open / toggle screenshot) | hold: Doubao voice (Fn)",
                         "manipulators": [
                             {
                                 "type": "basic",
+                                "parameters": {
+                                    "basic.to_if_alone_timeout_milliseconds": 180
+                                },
                                 "from": {
                                     "key_code": "right_command",
                                     "modifiers": {
@@ -4652,8 +4655,7 @@
                                 },
                                 "to": [
                                     {
-                                        "key_code": "right_command",
-                                        "lazy": true
+                                        "apple_vendor_top_case_key_code": "keyboard_fn"
                                     }
                                 ],
                                 "to_if_alone": [

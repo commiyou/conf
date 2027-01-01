@@ -34,12 +34,12 @@
   # Don't consider trailing space change as a cause for merge conflicts
   whitespace = -trailing-space
   autocrlf = input
-  pager = sh -c 'if command -v delta >/dev/null 2>&1 && delta --version >/dev/null 2>&1; then exec delta; else exec less --tabs=4 -RFX; fi'
+  pager = "sh -c 'if command -v delta >/dev/null 2>&1 && delta --version >/dev/null 2>&1; then exec delta; else exec less --tabs=4 -RFX; fi'"
   quotepath = false
 [pull]
   rebase = true
 [interactive]
-  diffFilter = sh -c 'if command -v delta >/dev/null 2>&1 && delta --version >/dev/null 2>&1; then exec delta --color-only; else exec cat; fi'
+  diffFilter = "sh -c 'if command -v delta >/dev/null 2>&1 && delta --version >/dev/null 2>&1; then exec delta --color-only; else exec cat; fi'"
 [init]
   defaultBranch = master
 [includeIf "gitdir:~/conf/*"]
